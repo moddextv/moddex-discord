@@ -2,7 +2,7 @@ import { config } from './config.js';
 import { log } from './log.js';
 import { roleHolderIds, roleProblem } from './boosters.js';
 
-// badge names carry spaces but never a colon, so the last one separates the id
+// keyed by badge slug, which never carries a colon
 export const parseBadgeRoles = (value) =>
   value
     .split(',')

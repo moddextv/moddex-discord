@@ -9,13 +9,13 @@ describe('parseBadgeRoles', () => {
   });
 
   it('keeps the spaces inside a badge name', () => {
-    assert.deepEqual(parseBadgeRoles('top donator:456'), [{ badge: 'top donator', roleId: '456' }]);
+    assert.deepEqual(parseBadgeRoles('top-donator:456'), [{ badge: 'top-donator', roleId: '456' }]);
   });
 
   it('reads several pairs and tolerates spacing around the commas', () => {
-    assert.deepEqual(parseBadgeRoles('donator:123, top donator:456 , booster:789'), [
+    assert.deepEqual(parseBadgeRoles('donator:123, top-donator:456 , booster:789'), [
       { badge: 'donator', roleId: '123' },
-      { badge: 'top donator', roleId: '456' },
+      { badge: 'top-donator', roleId: '456' },
       { badge: 'booster', roleId: '789' }
     ]);
   });
@@ -26,8 +26,8 @@ describe('parseBadgeRoles', () => {
   });
 
   it('drops a pair missing its colon or either half', () => {
-    assert.deepEqual(parseBadgeRoles('donator,top donator:456'), [
-      { badge: 'top donator', roleId: '456' }
+    assert.deepEqual(parseBadgeRoles('donator,top-donator:456'), [
+      { badge: 'top-donator', roleId: '456' }
     ]);
     assert.deepEqual(parseBadgeRoles(':123'), []);
     assert.deepEqual(parseBadgeRoles('donator:'), []);

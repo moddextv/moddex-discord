@@ -78,11 +78,11 @@ const holds = (scale) => {
   return scale.rank ? `${count(scale.count)}\n-# #${count(scale.rank)}` : count(scale.count);
 };
 
-// application emoji ids, keyed by the badge name the api sends — "top donator" has a space
+// application emoji ids, keyed by badge slug; the emoji name is the slug with _
 export const BADGE_EMOJI = new Map([
   ['bot', '1539603630594723924'],
   ['admin', '1539603601377198190'],
-  ['top donator', '1539603661146169435'],
+  ['top-donator', '1539603661146169435'],
   ['donator', '1539603638916489246'],
   ['booster', '1539603622210310185'],
   ['staff', '1539603653877305415'],
@@ -107,23 +107,21 @@ export const unrenderableBadges = (badges, emoji = BADGE_EMOJI) =>
   (badges || [])
     // a color variant is worn in chat only and never reaches a profile row
     .filter((badge) => !badge.variantOf)
-    .map((badge) => badge.name)
-    .filter((name) => !emoji.has(name));
+    .filter((badge) => !emoji.has(badge.slug))
+    .map((badge) => badge.name);
 
 const badgeLine = (account, emoji) => {
-  const names = (account.badges || []).map((badge) => badge.name);
+  const badges = account.badges || [];
 
-  if (!names.length) return '';
+  if (!badges.length) return '';
 
-  const known = names.filter((name) => emoji.has(name));
-
-  if (known.length === names.length) {
-    return names
-      .map((name) => `<:${name.replace(/[^a-z0-9_]/gi, '_')}:${emoji.get(name)}>`)
+  if (badges.every((badge) => emoji.has(badge.slug))) {
+    return badges
+      .map((badge) => `<:${badge.slug.replace(/[^a-z0-9_]/gi, '_')}:${emoji.get(badge.slug)}>`)
       .join(' ');
   }
 
-  return `-# ${names.join(' · ')}`;
+  return `-# ${badges.map((badge) => badge.name).join(' · ')}`;
 };
 
 const notes = (account, kind, emoji = BADGE_EMOJI) => {

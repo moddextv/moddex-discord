@@ -12,7 +12,7 @@ const ACCOUNT = {
   followers: 1784565,
   banned: null,
   bot: false,
-  badges: [{ id: 7, name: 'partner' }]
+  badges: [{ id: 7, slug: 'partner', name: 'partner' }]
 };
 
 const interaction = (commandName, values = 'forsen') => {
@@ -287,7 +287,13 @@ describe('the lookup embeds', () => {
   });
 
   it('renders badges as names until every one of them has an emoji', () => {
-    const two = { ...ACCOUNT, badges: [{ name: 'partner' }, { name: 'donator' }] };
+    const two = {
+      ...ACCOUNT,
+      badges: [
+        { slug: 'partner', name: 'partner' },
+        { slug: 'donator', name: 'donator' }
+      ]
+    };
     const half = new Map([['partner', '1']]);
     const both = new Map([
       ['partner', '1'],
@@ -316,9 +322,18 @@ describe('the lookup embeds', () => {
 });
 
 describe('the badge emoji map', () => {
-  it('is keyed by the name the api sends, spaces and all', () => {
-    assert.equal(BADGE_EMOJI.has('top donator'), true, 'the api sends a space, the file has _');
-    assert.equal(BADGE_EMOJI.has('top_donator'), false);
+  it('is keyed by slug, never by the display name somebody may reword', () => {
+    assert.equal(BADGE_EMOJI.has('top-donator'), true);
+    assert.equal(BADGE_EMOJI.has('top donator'), false);
+  });
+
+  it('draws a hyphenated slug as the underscored emoji name discord allows', () => {
+    const badges = [{ slug: 'top-donator', name: 'top donator' }];
+
+    assert.match(
+      accountEmbed({ ...ACCOUNT, badges }, null).description,
+      /^<:top_donator:\d{17,20}>/
+    );
   });
 
   it('holds a real snowflake for every name it does know', () => {
@@ -337,16 +352,20 @@ describe('the badge emoji map', () => {
   const ABSENT = 'no such badge';
 
   it('names every badge it cannot draw, and says nothing when it can draw them all', () => {
-    const known = [...BADGE_EMOJI.keys()].map((name) => ({ name }));
+    const known = [...BADGE_EMOJI.keys()].map((slug) => ({ slug, name: slug }));
 
     assert.deepEqual(unrenderableBadges(known), []);
-    assert.deepEqual(unrenderableBadges([...known, { name: ABSENT }]), [ABSENT]);
+    assert.deepEqual(unrenderableBadges([...known, { slug: 'absent', name: ABSENT }]), [ABSENT]);
     assert.deepEqual(unrenderableBadges([]), []);
     assert.deepEqual(unrenderableBadges(null), []);
   });
 
   it('reports the missing one even when the rest are fine, which is what costs the row', () => {
-    const row = [{ name: 'admin' }, { name: ABSENT }, { name: 'donator' }];
+    const row = [
+      { slug: 'admin', name: 'admin' },
+      { slug: 'absent', name: ABSENT },
+      { slug: 'donator', name: 'donator' }
+    ];
 
     assert.deepEqual(unrenderableBadges(row), [ABSENT]);
     assert.match(
@@ -357,13 +376,17 @@ describe('the badge emoji map', () => {
   });
 
   it('does not ask for an emoji for a color variant, which no profile row ever carries', () => {
-    assert.deepEqual(unrenderableBadges([{ name: 'donator rose', variantOf: 'donator' }]), []);
+    assert.deepEqual(
+      unrenderableBadges([{ slug: 'donator-rose', name: 'donator rose', variantOf: 'donator' }]),
+      []
+    );
   });
 
   it('can draw the translator, which is what this whole check was written for', () => {
-    assert.deepEqual(unrenderableBadges([{ name: 'translator' }]), []);
+    assert.deepEqual(unrenderableBadges([{ slug: 'translator', name: 'translator' }]), []);
     assert.match(
-      accountEmbed({ ...ACCOUNT, badges: [{ name: 'translator' }] }, null).description,
+      accountEmbed({ ...ACCOUNT, badges: [{ slug: 'translator', name: 'translator' }] }, null)
+        .description,
       /^<:translator:\d{17,20}>/
     );
   });
