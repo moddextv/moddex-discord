@@ -82,8 +82,8 @@ const holds = (scale) => {
 export const BADGE_EMOJI = new Map([
   ['bot', '1539603630594723924'],
   ['admin', '1539603601377198190'],
-  ['top-donator', '1539603661146169435'],
-  ['donator', '1539603638916489246'],
+  ['top-supporter', '1539603661146169435'],
+  ['supporter', '1539603638916489246'],
   ['booster', '1539603622210310185'],
   ['staff', '1539603653877305415'],
   ['partner', '1539603646059126875'],
@@ -105,8 +105,8 @@ export const BADGE_EMOJI = new Map([
  */
 export const unrenderableBadges = (badges, emoji = BADGE_EMOJI) =>
   (badges || [])
-    // a color variant is worn in chat only and never reaches a profile row
-    .filter((badge) => !badge.variantOf)
+    // variants, twins and shop designs are worn in chat only and never reach a profile row
+    .filter((badge) => !badge.variantOf && !badge.staticOf && badge.priceCents == null)
     .filter((badge) => !emoji.has(badge.slug))
     .map((badge) => badge.name);
 

@@ -291,22 +291,22 @@ describe('the lookup embeds', () => {
       ...ACCOUNT,
       badges: [
         { slug: 'partner', name: 'partner' },
-        { slug: 'donator', name: 'donator' }
+        { slug: 'supporter', name: 'supporter' }
       ]
     };
     const half = new Map([['partner', '1']]);
     const both = new Map([
       ['partner', '1'],
-      ['donator', '2']
+      ['supporter', '2']
     ]);
 
-    assert.match(accountEmbed(two, null, new Map()).description, /-# partner · donator/);
+    assert.match(accountEmbed(two, null, new Map()).description, /-# partner · supporter/);
     assert.match(
       accountEmbed(two, null, half).description,
-      /-# partner · donator/,
+      /-# partner · supporter/,
       'a half-mapped row would read as a mix of pictures and words'
     );
-    assert.match(accountEmbed(two, null, both).description, /<:partner:1> <:donator:2>/);
+    assert.match(accountEmbed(two, null, both).description, /<:partner:1> <:supporter:2>/);
   });
 
   it('carries the ban reason and the bot flag when they are set', () => {
@@ -323,16 +323,16 @@ describe('the lookup embeds', () => {
 
 describe('the badge emoji map', () => {
   it('is keyed by slug, never by the display name somebody may reword', () => {
-    assert.equal(BADGE_EMOJI.has('top-donator'), true);
-    assert.equal(BADGE_EMOJI.has('top donator'), false);
+    assert.equal(BADGE_EMOJI.has('top-supporter'), true);
+    assert.equal(BADGE_EMOJI.has('top supporter'), false);
   });
 
   it('draws a hyphenated slug as the underscored emoji name discord allows', () => {
-    const badges = [{ slug: 'top-donator', name: 'top donator' }];
+    const badges = [{ slug: 'top-supporter', name: 'top supporter' }];
 
     assert.match(
       accountEmbed({ ...ACCOUNT, badges }, null).description,
-      /^<:top_donator:\d{17,20}>/
+      /^<:top_supporter:\d{17,20}>/
     );
   });
 
@@ -364,20 +364,32 @@ describe('the badge emoji map', () => {
     const row = [
       { slug: 'admin', name: 'admin' },
       { slug: 'absent', name: ABSENT },
-      { slug: 'donator', name: 'donator' }
+      { slug: 'supporter', name: 'supporter' }
     ];
 
     assert.deepEqual(unrenderableBadges(row), [ABSENT]);
     assert.match(
       accountEmbed({ ...ACCOUNT, badges: row }, null).description,
-      /-# admin · no such badge · donator/,
+      /-# admin · no such badge · supporter/,
       'one missing entry drops the whole row to plain text'
     );
   });
 
   it('does not ask for an emoji for a color variant, which no profile row ever carries', () => {
     assert.deepEqual(
-      unrenderableBadges([{ slug: 'donator-rose', name: 'donator rose', variantOf: 'donator' }]),
+      unrenderableBadges([
+        { slug: 'supporter-rose', name: 'supporter rose', variantOf: 'supporter' }
+      ]),
+      []
+    );
+  });
+
+  it('asks for none for a twin or a shop design, which are chat-only too', () => {
+    assert.deepEqual(
+      unrenderableBadges([
+        { slug: 'supporter-animated', name: 'supporter', staticOf: 'supporter' },
+        { slug: 'nebula', name: 'nebula', priceCents: 399 }
+      ]),
       []
     );
   });
