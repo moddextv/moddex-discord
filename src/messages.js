@@ -108,7 +108,7 @@ export const BADGE_EMOJI = new Map([
 export const unrenderableBadges = (badges, emoji = BADGE_EMOJI) =>
   (badges || [])
     // variants, twins and shop designs are worn in chat only and never reach a profile row
-    .filter((badge) => !badge.variantOf && !badge.staticOf && badge.priceCents == null)
+    .filter((badge) => !badge.variantOf && !badge.animated && badge.price == null)
     .filter((badge) => !emoji.has(badge.slug))
     .map((badge) => badge.name);
 

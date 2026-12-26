@@ -387,8 +387,8 @@ describe('the badge emoji map', () => {
   it('asks for none for a twin or a shop design, which are chat-only too', () => {
     assert.deepEqual(
       unrenderableBadges([
-        { slug: 'supporter-animated', name: 'supporter', staticOf: 'supporter' },
-        { slug: 'nebula', name: 'nebula', priceCents: 399 }
+        { slug: 'supporter-animated', name: 'supporter', animated: true },
+        { slug: 'nebula', name: 'nebula', price: 399 }
       ]),
       []
     );
