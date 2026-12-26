@@ -429,3 +429,11 @@ describe('registration', () => {
     );
   });
 });
+
+it('addresses an animated emoji as <a:name:id>', () => {
+  const account = { login: 'x', displayName: 'x', badges: [{ slug: 'admin', name: 'admin' }] };
+  assert.match(
+    accountEmbed(account, null, BADGE_EMOJI).description,
+    new RegExp(`^<a:admin:${BADGE_EMOJI.get('admin')}>`)
+  );
+});

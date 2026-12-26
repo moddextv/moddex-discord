@@ -81,7 +81,7 @@ const holds = (scale) => {
 // application emoji ids, keyed by badge slug; the emoji name is the slug with _
 export const BADGE_EMOJI = new Map([
   ['bot', '1539603630594723924'],
-  ['admin', '1539603601377198190'],
+  ['admin', '1586341302121791558'],
   ['top-supporter', '1539603661146169435'],
   ['supporter', '1539603638916489246'],
   ['booster', '1539603622210310185'],
@@ -93,6 +93,9 @@ export const BADGE_EMOJI = new Map([
   ['patron', '1584955462795661413'],
   ['early-patron', '1586339007707484280']
 ]);
+
+// uploaded as animated emoji, which discord addresses as <a:name:id>
+export const ANIMATED_EMOJI = new Set(['admin']);
 
 /**
  * A row falls back to plain names unless every badge on it has an emoji, so one
@@ -119,7 +122,10 @@ const badgeLine = (account, emoji) => {
 
   if (badges.every((badge) => emoji.has(badge.slug))) {
     return badges
-      .map((badge) => `<:${badge.slug.replace(/[^a-z0-9_]/gi, '_')}:${emoji.get(badge.slug)}>`)
+      .map(
+        (badge) =>
+          `<${ANIMATED_EMOJI.has(badge.slug) ? 'a' : ''}:${badge.slug.replace(/[^a-z0-9_]/gi, '_')}:${emoji.get(badge.slug)}>`
+      )
       .join(' ');
   }
 
