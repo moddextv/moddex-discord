@@ -91,7 +91,7 @@ export const BADGE_EMOJI = new Map([
   ['translator', '1542129520696631316'],
   ['verified', '1551863749374255104'],
   ['patron', '1584955462795661413'],
-  ['early-patron', '1586321487701344336']
+  ['early-patron', '1586339007707484280']
 ]);
 
 /**
